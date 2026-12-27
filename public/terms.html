@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var theme = null;
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)infiniinbox_theme=(dark|light)/);
+        if (m) theme = m[1];
+      } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <title>服务条款 · Mailbox</title>
+  <meta name="description" content="Mailbox 服务条款：仅可使用本人或已获授权的邮箱账号，服务按现状提供，依赖 Microsoft OAuth2 等第三方接口，并说明责任限制。">
+  <link rel="canonical" href="https://mailbox.catpithos.top/terms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mailbox">
+  <meta property="og:title" content="服务条款 · Mailbox">
+  <meta property="og:description" content="Mailbox 服务条款：仅可使用本人或已获授权的邮箱账号，服务按现状提供，依赖 Microsoft OAuth2 等第三方接口，并说明责任限制。">
+  <meta property="og:url" content="https://mailbox.catpithos.top/terms.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="服务条款 · Mailbox">
+  <meta name="twitter:description" content="Mailbox 服务条款：仅可使用本人或已获授权的邮箱账号，服务按现状提供，依赖 Microsoft OAuth2 等第三方接口，并说明责任限制。">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/mail.css">
+</head>
+<body class="doc-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="返回 Mailbox">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+        </span>
+        <span class="brand-name">Mailbox</span>
+      </a>
+      <div class="topbar-meta">
+        <a class="btn btn-ghost doc-back" href="/">返回应用</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式" title="切换深色 / 浅色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="doc-main">
+    <article class="doc">
+      <p class="doc-kicker">条款</p>
+      <h1>服务条款</h1>
+      <p class="doc-lead">使用 Mailbox 即表示你同意本条款。如果你不同意，请不要使用本站。生效日期：2026 年 12 月 26 日。</p>
+
+      <h2>服务内容</h2>
+      <p>Mailbox 提供在浏览器中导入 Outlook / Hotmail 账号记录、查看收件箱和垃圾箱、提取验证码，以及用分组和备注整理账号的功能。功能可能随维护而调整。</p>
+
+      <h2>可接受的使用方式</h2>
+      <p>你只能导入并访问你本人拥有的邮箱，或你已获得账号持有人明确授权的邮箱。你不得使用本站访问他人邮箱、绕过 Microsoft 的安全措施、干扰本站或第三方服务，或从事违法活动。</p>
+      <p>你对自己导入的凭证及其使用后果负责。请妥善保管包含密码和 refresh_token 的文本，不要在公共设备上同意保存 Cookie。</p>
+
+      <h2>第三方服务</h2>
+      <p>收取邮件和刷新令牌依赖 Microsoft 的 OAuth2 及相关邮件接口。Microsoft 可能变更接口、限制访问、要求额外验证，或使令牌失效。这些情况不由本站控制。本站与 Microsoft 没有隶属关系，也不是其官方产品。</p>
+      <p>本站由 Netlify 托管。托管服务的可用性也会影响你能否打开页面。</p>
+
+      <h2>不提供保证</h2>
+      <p>本站按「现状」和「可用」基础提供，不作明示或默示保证，包括但不限于持续可用、结果准确、验证码一定能被识别，或适合某一特定用途。邮件内容来自第三方邮箱，本站不保证其完整或及时。</p>
+
+      <h2>责任限制</h2>
+      <p>在适用法律允许的范围内，对于因使用或无法使用本站、第三方接口中断、令牌失效、误删邮件、本地 Cookie 被清除，或你违反本条款而导致的间接损失、数据丢失或业务中断，本站不承担责任。清空邮箱等操作可能删除邮件，请在确认后执行。</p>
+
+      <h2>广告与外部链接</h2>
+      <p>本站将来可能展示广告或赞助内容，并可能链接到第三方网站。第三方网站的内容和隐私做法由对方负责。</p>
+
+      <h2>条款更新</h2>
+      <p>我们可能更新本条款，并在本页修改生效日期。更新后继续使用本站，表示你接受更新后的条款。</p>
+
+      <h2>联系</h2>
+      <p>与本条款有关的问题，请见 <a href="/contact.html">联系与合作</a>。</p>
+    </article>
+  </main>
+  <footer class="footer site-footer">
+    <nav class="footer-links" aria-label="站点信息">
+      <a href="/guide.html">使用指南</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/contact.html">联系与合作</a>
+    </nav>
+  </footer>
+  <script src="/docs.js"></script>
+</body>
+</html>

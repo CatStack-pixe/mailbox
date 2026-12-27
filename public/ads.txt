@@ -1,0 +1,4 @@
+# Google AdSense ads.txt placeholder.
+# After AdSense approves this site, replace this comment with the line from AdSense,
+# in this form (use your own publisher ID):
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

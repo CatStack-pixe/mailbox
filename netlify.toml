@@ -1,0 +1,43 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "public"
+  command = "npm install"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["node-imap", "imap", "mailparser", "nodemailer"]
+
+# Map the /api/<name> routes onto the Netlify Functions.
+[[redirects]]
+  from = "/api/:splat"
+  to = "/.netlify/functions/:splat"
+  status = 200
+  force = true
+
+# The mail app now lives at /. Old /mail.html links go there permanently.
+[[redirects]]
+  from = "/mail.html"
+  to = "/"
+  status = 301
+  force = true
+
+# CORS for /api/* (function responses also set CORS in code, since
+# netlify.toml headers only apply to static CDN responses).
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"

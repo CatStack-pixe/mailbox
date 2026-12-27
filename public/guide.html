@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var theme = null;
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)infiniinbox_theme=(dark|light)/);
+        if (m) theme = m[1];
+      } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <title>使用指南与常见问题 · Mailbox</title>
+  <meta name="description" content="Mailbox 使用指南：Outlook / Hotmail OAuth2 refresh_token 的作用、账号导入格式、分组与备注、验证码提取，以及常见问题排查。">
+  <link rel="canonical" href="https://mailbox.catpithos.top/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mailbox">
+  <meta property="og:title" content="使用指南与常见问题 · Mailbox">
+  <meta property="og:description" content="Mailbox 使用指南：Outlook / Hotmail OAuth2 refresh_token 的作用、账号导入格式、分组与备注、验证码提取，以及常见问题排查。">
+  <meta property="og:url" content="https://mailbox.catpithos.top/guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="使用指南与常见问题 · Mailbox">
+  <meta name="twitter:description" content="Mailbox 使用指南：Outlook / Hotmail OAuth2 refresh_token 的作用、账号导入格式、分组与备注、验证码提取，以及常见问题排查。">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/mail.css">
+</head>
+<body class="doc-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="返回 Mailbox">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+        </span>
+        <span class="brand-name">Mailbox</span>
+      </a>
+      <div class="topbar-meta">
+        <a class="btn btn-ghost doc-back" href="/">返回应用</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式" title="切换深色 / 浅色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="doc-main">
+    <article class="doc">
+      <p class="doc-kicker">文档</p>
+      <h1>使用指南与常见问题</h1>
+      <p class="doc-lead">Mailbox 是一个在浏览器里使用的 Outlook / Hotmail 邮件查看工具。你导入自己有权使用的邮箱账号后，可以查看收件箱和垃圾箱、提取验证码，并按分组和备注整理账号。本页说明它如何工作、怎样导入，以及遇到问题时怎么排查。</p>
+
+      <h2>Mailbox 是什么</h2>
+      <p>很多 Outlook 和 Hotmail 账号会以「邮箱、密码、客户端 ID、刷新令牌」四段文本的形式交付或备份。Mailbox 读取这种格式，用其中的刷新令牌向 Microsoft 换取访问邮件所需的短期访问令牌，再读取对应邮箱的邮件列表。页面本身是静态前端，邮件请求由本站的接口转发到 Microsoft，站点不会把你的账号清单存到服务器数据库里。</p>
+      <p>它适合这些场景：批量查看自己名下多个邮箱的最新邮件、从邮件里找出验证码、给不同用途的账号分组，以及给账号写备注方便以后辨认。它不是 Microsoft 官方产品，也不能替代 Outlook 网页版的完整邮箱功能，例如撰写复杂邮件或管理日历。</p>
+
+      <h2>refresh_token 是怎么工作的</h2>
+      <p>OAuth2 里，刷新令牌（refresh token）是一串长期凭证。它本身通常不能直接读取邮件，但可以用来申请新的访问令牌（access token）。访问令牌有效期较短，过期后需要再次刷新。</p>
+      <ol>
+        <li>导入时，每一行账号包含邮箱地址、密码、Client ID 和 refresh_token。</li>
+        <li>当你打开收件箱、垃圾箱，或点击「刷新 Token」时，页面把 Client ID 和 refresh_token 交给本站接口。</li>
+        <li>接口向 Microsoft 的令牌端点请求新的访问令牌。成功后，再用访问令牌读取邮件。</li>
+        <li>如果 Microsoft 返回了新的 refresh_token，页面会更新当前这条账号记录。只有在你同意使用 Cookie 之后，更新后的记录才会写回浏览器 Cookie。</li>
+      </ol>
+      <p>刷新令牌可能因为密码变更、账号安全检查、授权被撤销或令牌过期而失效。这时 Microsoft 会拒绝刷新，页面无法列出邮件。需要使用仍然有效的令牌重新导入该账号。</p>
+
+      <h2>导入账号</h2>
+      <h3>四段格式</h3>
+      <p>默认每行一个账号，字段之间用四个短横线分隔：</p>
+      <p><code>email----password----client_id----refresh_token</code></p>
+      <p>例如（以下为示意，不是真实凭证）：</p>
+      <p><code>name@outlook.com----your-password----00000000-0000-0000-0000-000000000000----M.C5xx_example_refresh_token</code></p>
+      <p>导入窗口里可以改分隔符。如果来源文本用的是其他分隔符，先改成与文本一致，再确认导入。空行会被忽略。字段数量不对的行无法组成完整账号，导入后可能无法收取邮件。</p>
+      <h3>粘贴或上传 txt</h3>
+      <p>点击「导入账号」。可以在「粘贴文本」里粘贴多行，也可以切换到「上传文件」，选择一个 <code>.txt</code> 文件。文件内容按同样的每行一个账号来解析。</p>
+      <h3>导入到指定分组</h3>
+      <p>导入窗口有「导入到分组」。默认是「未分组」。如果已经建过分组，可以在导入前选好目标分组，粘贴或上传的账号会直接进入该分组。</p>
+      <h3>分组和备注</h3>
+      <p>账号列表上方是分组筛选：全部、未分组（有未分组账号时出现）、你创建的分组，以及「+ 新建分组」。点某个分组只显示该组账号，标签上的数字是该组数量。</p>
+      <p>在某一行点击「备注/分组」，可以修改备注和所属分组。按 Enter 保存，按 Esc 取消。已有备注会显示在邮箱下方，点击备注也可以打开同一个编辑框。分组名称会出现在邮箱旁边。</p>
+      <p>自定义分组可以重命名或删除。删除分组不会删除账号，这些账号会回到「未分组」。</p>
+      <p>搜索框会同时匹配邮箱、备注和分组名称。</p>
+
+      <h2>查看邮件和提取验证码</h2>
+      <p>在账号行点击「收件箱」或「垃圾箱」，进入该账号的邮件列表。可以在两个文件夹之间切换，也可以刷新当前文件夹。打开一封邮件后，可以查看正文。邮件 HTML 在隔离的预览区域中显示，避免邮件里的脚本影响本站页面。</p>
+      <p>如果邮件正文或主题里包含验证码，列表的验证码列会尽量把它提取出来。点击验证码即可复制。提取依赖常见的验证码写法，例如「验证码」附近的数字；格式特殊的邮件可能提取不到，这时请打开邮件正文自行查看。</p>
+      <p>「清空」会请求清空当前文件夹中的邮件。这个操作针对邮箱里的邮件，请确认后再执行。</p>
+
+      <h2>Cookie 保存和仅本次会话</h2>
+      <p>第一次访问时，页面底部会询问是否允许使用 Cookie。</p>
+      <ul>
+        <li><strong>同意使用 Cookie</strong>：之后会保存同意状态、深色或浅色主题，以及已导入的账号、分组和备注。刷新页面后这些内容可以恢复。数据只写在你当前浏览器的 Cookie 里，不会上传到本站保存。</li>
+        <li><strong>仅本次会话（不使用 Cookie）</strong>：不写入这些 Cookie。导入的账号只留在当前打开的页面里，刷新或关闭后不会保留。</li>
+      </ul>
+      <p>浏览器 Cookie 有大小限制。账号很多时，可能只有一部分能写入 Cookie，页面会提示已保存的数量。其余账号在本次打开期间仍可使用。</p>
+      <p>你可以随时通过顶部的 Cookie 状态按钮重新打开设置。关闭 Cookie 保存会删除本站写入的相关 Cookie。</p>
+
+      <h2>常见问题</h2>
+      <h3>1. 导入后列表是空的</h3>
+      <p>检查是否点了确认导入，以及文本是否符合四段格式。如果当前选中了某个分组筛选或搜索词，新导入的账号可能不在当前筛选结果里。点「全部」并清空搜索后再看。</p>
+      <h3>2. 打开收件箱失败，或提示令牌无效</h3>
+      <p>最常见的原因是 refresh_token 已失效、Client ID 与令牌不匹配，或这一行字段顺序不对。请用该账号最新的四段记录重新导入。Microsoft 一侧的临时故障也会导致读取失败，可以稍后再试。</p>
+      <h3>3. 刷新页面后账号消失了</h3>
+      <p>如果当时选择的是「仅本次会话」，或者还没有同意 Cookie，账号只存在于当前页面，刷新后不会恢复。同意使用 Cookie 之后再导入或保存，刷新后才会从 Cookie 恢复。</p>
+      <h3>4. 换了浏览器或设备后看不到原来的账号</h3>
+      <p>账号记录保存在原来那个浏览器的 Cookie 中，不会同步到其他浏览器、无痕窗口或另一台设备。需要在新的浏览器里重新导入。可以用「导出列表」得到标准四段文本，再在另一处导入。</p>
+      <h3>5. 验证码没有出现在列表里</h3>
+      <p>验证码可能在垃圾箱，先切换文件夹。也可能邮件写法特殊，自动提取没有识别出来。打开邮件正文查看。刚发送的验证码邮件可能还没到达，可以点刷新。</p>
+      <h3>6. 搜索不到某个账号</h3>
+      <p>搜索会匹配邮箱、备注和分组名。确认拼写，并确认没有同时停留在不包含该账号的分组筛选上。搜索是在当前分组筛选结果里进行的。</p>
+      <h3>7. 删除分组后账号不见了？</h3>
+      <p>删除分组不会删除账号。这些账号会移到「未分组」。点「全部」或「未分组」即可看到。</p>
+      <h3>8. 导出的文件里没有分组和备注</h3>
+      <p>导出保持兼容格式 <code>email----password----client_id----refresh_token</code>，方便再次导入到使用同一格式的工具。分组和备注保存在本浏览器中，不会写进这个 txt。</p>
+
+      <p class="doc-note">只导入你本人拥有或已获得明确授权的邮箱。不要把包含密码和刷新令牌的文本发给不信任的人。</p>
+    </article>
+  </main>
+  <footer class="footer site-footer">
+    <nav class="footer-links" aria-label="站点信息">
+      <a href="/guide.html">使用指南</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/contact.html">联系与合作</a>
+    </nav>
+  </footer>
+  <script src="/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "mailbox",
+  "private": true,
+  "description": "Mailbox: Outlook/Hotmail OAuth2 mail viewer with Netlify Functions",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "mailparser": "^3.6.5",
+    "nodemailer": "^6.9.16",
+    "node-imap": "^0.9.6"
+  }
+}

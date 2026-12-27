@@ -1,0 +1,4 @@
+node_modules
+.netlify
+.env
+ACCESS_PASSWORDS.txt
