@@ -21,3 +21,7 @@ The site is a static frontend in `public/`, plus Netlify Functions in `netlify/f
 3. Optional environment variables are listed in `.env.template`. They are not required for the mail viewer. Do not commit a real `.env` file.
 
 The custom domain for the live site is `mailbox.catpithos.top`.
+
+## HTTPS and mixed content
+
+Pages send `Content-Security-Policy: upgrade-insecure-requests`, and the HTML documents include the same policy as a meta tag. Browsers rewrite insecure `http:` image and other subresource URLs to `https:` before loading them. The sandboxed mail viewer uses an `about:srcdoc` iframe, which inherits that policy; rendered email HTML also receives the upgrade meta tag.
