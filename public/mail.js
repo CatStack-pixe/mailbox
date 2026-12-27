@@ -269,6 +269,23 @@
     }
   }
 
+  // about:srcdoc inherits the parent CSP, and this meta tag keeps the mail
+  // document upgrading HTTP images even if that inheritance is missing.
+  const MAIL_CSP_META = '<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">'
+  const withHttpsUpgrade = (html) => {
+    const raw = String(html || '')
+    if (/http-equiv\s*=\s*["']?Content-Security-Policy/i.test(raw) && /upgrade-insecure-requests/i.test(raw)) {
+      return raw
+    }
+    if (/<head[\s>]/i.test(raw)) {
+      return raw.replace(/<head([^>]*)>/i, `<head$1>${MAIL_CSP_META}`)
+    }
+    if (/<html[\s>]/i.test(raw)) {
+      return raw.replace(/<html([^>]*)>/i, `<html$1><head>${MAIL_CSP_META}</head>`)
+    }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8">${MAIL_CSP_META}</head><body>${raw}</body></html>`
+  }
+
   /* ---------- 验证码提取 ---------- */
   const extractCode = (item) => {
     if (!item) return null
@@ -807,7 +824,7 @@
       const iframe = document.createElement('iframe')
       iframe.setAttribute('sandbox', '')
       iframe.setAttribute('referrerpolicy', 'no-referrer')
-      iframe.srcdoc = String(item.html)
+      iframe.srcdoc = withHttpsUpgrade(item.html)
       content.appendChild(iframe)
     } else {
       const pre = document.createElement('pre')
